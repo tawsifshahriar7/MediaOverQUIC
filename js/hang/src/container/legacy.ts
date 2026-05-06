@@ -8,8 +8,9 @@ import type { Frame } from "./types";
 
 export class Format implements ContainerFormat {
 	decode(frame: Uint8Array): Frame[] {
-		const [timestamp, data] = Moq.Varint.decode(frame);
-		return [{ data, timestamp: timestamp as Time.Micro, keyframe: false }];
+		const [timestamp, rem] = Moq.Varint.decode(frame);
+		const [created, data] = Moq.Varint.decode(rem);
+		return [{ data, timestamp: timestamp as Time.Micro, created: created as Time.Micro, keyframe: false }];
 	}
 }
 
@@ -40,17 +41,21 @@ export class Producer {
 
 	static #encode(source: Uint8Array | Source, timestamp: Time.Micro): Uint8Array {
 		const timestampBytes = Moq.Varint.encode(timestamp);
+		const createdBytes = Moq.Varint.encode(Date.now() * 1000); // Convert to microseconds
 
-		// Allocate buffer for timestamp + payload
+		// Allocate buffer for timestamp + created + payload
 		const payloadSize = source instanceof Uint8Array ? source.byteLength : source.byteLength;
-		const data = new Uint8Array(timestampBytes.byteLength + payloadSize);
+		const data = new Uint8Array(timestampBytes.byteLength + createdBytes.byteLength + payloadSize);
 
 		// Write timestamp header
 		data.set(timestampBytes, 0);
 
+		// Write created header
+		data.set(createdBytes, timestampBytes.byteLength);
+
 		// Write payload
 		if (source instanceof Uint8Array) {
-			data.set(source, timestampBytes.byteLength);
+			data.set(source, timestampBytes.byteLength + createdBytes.byteLength);
 		} else {
 			source.copyTo(data.subarray(timestampBytes.byteLength));
 		}

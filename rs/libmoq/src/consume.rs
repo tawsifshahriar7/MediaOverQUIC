@@ -303,6 +303,7 @@ impl Consume {
 
 			let new_frame = hang::container::OrderedFrame {
 				timestamp: ordered.timestamp,
+				created: ordered.created,
 				payload: new_payload,
 				group: ordered.group,
 				index: ordered.index,

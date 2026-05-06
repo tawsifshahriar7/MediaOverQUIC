@@ -16,6 +16,7 @@ impl Container for Legacy {
 		for frame in frames {
 			let hang_frame = hang::container::Frame {
 				timestamp: frame.timestamp,
+				created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				payload: frame.payload.clone().into(),
 			};
 			hang_frame.encode(group)?;
@@ -39,6 +40,7 @@ impl Container for Legacy {
 
 		Poll::Ready(Ok(Some(vec![Frame {
 			timestamp: hang_frame.timestamp,
+			created: hang_frame.created,
 			payload,
 			keyframe: false, // Legacy can't determine from data; consumer infers from group position
 		}])))

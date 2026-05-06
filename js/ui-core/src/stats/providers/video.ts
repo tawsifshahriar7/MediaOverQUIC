@@ -91,6 +91,7 @@ export class VideoProvider extends BaseProvider {
 			width && height ? `${width}x${height}` : "N/A",
 			fps !== undefined ? `@${fps.toFixed(1)} fps` : "N/A",
 			bitrate ?? "N/A",
+			stats?.delay !== undefined ? `Delay: ${stats.delay.toFixed(0)} ms` : "N/A",
 		];
 
 		this.context.setDisplayData(parts.join("\n"));

@@ -9,6 +9,8 @@ pub type Timestamp = moq_lite::Timescale<1_000_000>;
 pub struct Frame {
 	/// The presentation timestamp for this frame.
 	pub timestamp: Timestamp,
+	/// The creation timestamp for this frame.
+	pub created: Timestamp,
 
 	/// The encoded media data for this frame.
 	pub payload: Bytes,

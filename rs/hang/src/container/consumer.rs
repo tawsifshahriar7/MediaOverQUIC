@@ -11,6 +11,8 @@ use crate::Error;
 pub struct OrderedFrame {
 	/// The presentation timestamp for this frame.
 	pub timestamp: Timestamp,
+	/// The creation timestamp for this frame.
+	pub created: Timestamp,
 
 	/// The encoded media data for this frame, split into chunks.
 	pub payload: BufList,
@@ -38,6 +40,7 @@ impl From<OrderedFrame> for Frame {
 		Frame {
 			timestamp: ordered.timestamp,
 			payload: ordered.payload,
+			created: ordered.created,
 		}
 	}
 }
@@ -294,6 +297,7 @@ impl GroupBuffer {
 
 		let mut payload = BufList::from_iter(chunks);
 		let timestamp = Timestamp::decode(&mut payload)?;
+		let created = Timestamp::decode(&mut payload)?;
 
 		self.min_timestamp = Some(match self.min_timestamp {
 			Some(existing) => existing.min(timestamp),
@@ -313,6 +317,7 @@ impl GroupBuffer {
 			payload,
 			group: self.group.sequence,
 			index,
+			created,
 		});
 
 		Poll::Ready(Ok(true))
@@ -373,9 +378,10 @@ impl std::ops::Deref for GroupBuffer {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use std::time::Duration;
+	use std::time::{Duration};
 
 	use bytes::Bytes;
+use moq_lite::Timescale;
 
 	fn ts(micros: u64) -> Timestamp {
 		Timestamp::from_micros(micros).unwrap()
@@ -388,6 +394,7 @@ mod tests {
 			let frame = Frame {
 				timestamp,
 				payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+				created: ts(0),
 			};
 			frame.encode(&mut group).unwrap();
 		}
@@ -485,6 +492,7 @@ mod tests {
 		for f in 0..5u64 {
 			Frame {
 				timestamp: ts(f * 2_000),
+				created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
 			}
 			.encode(&mut group0)
@@ -523,6 +531,7 @@ mod tests {
 		let mut group0 = track.create_group(moq_lite::Group { sequence: 0 }).unwrap();
 		Frame {
 			timestamp: ts(400_000),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
 		}
 		.encode(&mut group0)
@@ -563,6 +572,7 @@ mod tests {
 		Frame {
 			timestamp: ts(0),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group0)
 		.unwrap();
@@ -609,6 +619,7 @@ mod tests {
 		Frame {
 			timestamp: ts(0),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group0)
 		.unwrap();
@@ -812,6 +823,7 @@ mod tests {
 		let mut group = track.create_group(moq_lite::Group { sequence: 0 }).unwrap();
 		Frame {
 			timestamp: ts(0),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 			payload: BufList::from_iter(vec![Bytes::from(payload_bytes.clone())]),
 		}
 		.encode(&mut group)
@@ -851,6 +863,7 @@ mod tests {
 		Frame {
 			timestamp: ts(0),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group0)
 		.unwrap();
@@ -945,6 +958,7 @@ mod tests {
 			Frame {
 				timestamp,
 				payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+				created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 			}
 			.encode(&mut group0)
 			.unwrap();
@@ -999,6 +1013,7 @@ mod tests {
 		Frame {
 			timestamp: ts(300_000),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xDE, 0xAD])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group7)
 		.unwrap();
@@ -1011,6 +1026,7 @@ mod tests {
 			Frame {
 				timestamp: ts(400_000),
 				payload: BufList::from_iter(vec![Bytes::from_static(&[0xBE, 0xEF])]),
+				created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 			}
 			.encode(&mut group7)
 			.unwrap();
@@ -1092,6 +1108,7 @@ mod tests {
 		Frame {
 			timestamp: ts(0),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xAA])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group0)
 		.unwrap();
@@ -1124,6 +1141,7 @@ mod tests {
 		Frame {
 			timestamp: ts(0),
 			payload: BufList::from_iter(vec![Bytes::from_static(&[0xAA])]),
+			created: Timescale::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		}
 		.encode(&mut group0)
 		.unwrap();

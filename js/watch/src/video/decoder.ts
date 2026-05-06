@@ -201,6 +201,7 @@ class DecoderTrack {
 
 	timestamp = new Signal<Time.Milli | undefined>(undefined);
 	frame = new Signal<VideoFrame | undefined>(undefined);
+	created = new Signal<Time.Micro | undefined>(undefined);
 
 	// Network jitter + decode buffer.
 	buffered = new Signal<BufferedRanges>([]);
@@ -336,6 +337,7 @@ class DecoderTrack {
 				this.stats.update((current) => ({
 					frameCount: (current?.frameCount ?? 0) + 1,
 					bytesReceived: (current?.bytesReceived ?? 0) + frame.data.byteLength,
+					delay: (Date.now() * 1000 - frame.created)/1000,
 				}));
 
 				// Track decode buffer: frames sent to decoder but not yet rendered
@@ -408,6 +410,7 @@ class DecoderTrack {
 				this.stats.update((current) => ({
 					frameCount: (current?.frameCount ?? 0) + 1,
 					bytesReceived: (current?.bytesReceived ?? 0) + frame.data.byteLength,
+					delay: (Date.now() * 1000 - frame.created)/1000,
 				}));
 
 				// Track decode buffer

@@ -3,6 +3,7 @@ import { Time } from "@moq/lite";
 export interface Frame {
 	data: Uint8Array;
 	timestamp: Time.Micro;
+	created: Time.Micro;
 	keyframe: boolean;
 }
 

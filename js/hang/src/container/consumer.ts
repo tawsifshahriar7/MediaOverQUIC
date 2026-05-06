@@ -96,6 +96,7 @@ export class Consumer {
 					const frame: Frame = {
 						data: sample.data,
 						timestamp: sample.timestamp,
+						created: sample.created,
 						// Protocol invariant: groups always start at a keyframe.
 						// For index 0, we enforce this regardless of what the format reports.
 						// For index > 0, we trust the format's keyframe detection.

@@ -117,6 +117,7 @@ async fn run_broadcast(origin: moq_lite::OriginProducer) -> anyhow::Result<()> {
 	producer.keyframe()?;
 	let frame = hang::container::Frame {
 		timestamp: hang::container::Timestamp::from_secs(1).unwrap(),
+		created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		payload: Bytes::from_static(b"keyframe NAL data").into(),
 	};
 	producer.write(frame)?;
@@ -125,6 +126,7 @@ async fn run_broadcast(origin: moq_lite::OriginProducer) -> anyhow::Result<()> {
 
 	let frame = hang::container::Frame {
 		timestamp: hang::container::Timestamp::from_secs(2).unwrap(),
+		created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		payload: Bytes::from_static(b"delta NAL data").into(),
 	};
 	producer.write(frame)?;
@@ -135,6 +137,7 @@ async fn run_broadcast(origin: moq_lite::OriginProducer) -> anyhow::Result<()> {
 	producer.keyframe()?;
 	let frame = hang::container::Frame {
 		timestamp: hang::container::Timestamp::from_secs(3).unwrap(),
+		created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 		payload: Bytes::from_static(b"keyframe NAL data").into(),
 	};
 	producer.write(frame)?;

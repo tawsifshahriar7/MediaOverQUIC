@@ -298,6 +298,7 @@ impl GroupBuffer {
 
 			self.buffered.push_back(Frame {
 				timestamp: frame.timestamp,
+				created: frame.created,
 				payload: frame.payload,
 				keyframe,
 			});
@@ -388,6 +389,7 @@ mod tests {
 		for &timestamp in timestamps {
 			let frame = Frame {
 				timestamp,
+				created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				payload: Bytes::from_static(&[0xDE, 0xAD]),
 				keyframe: false,
 			};
@@ -485,6 +487,7 @@ mod tests {
 					&[Frame {
 						timestamp: ts(f * 2_000),
 						payload: Bytes::from_static(&[0xDE, 0xAD]),
+						created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 						keyframe: false,
 					}],
 				)
@@ -525,6 +528,7 @@ mod tests {
 					timestamp: ts(400_000),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
+					created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				}],
 			)
 			.unwrap();
@@ -561,6 +565,7 @@ mod tests {
 					timestamp: ts(0),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
+					created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				}],
 			)
 			.unwrap();
@@ -601,6 +606,7 @@ mod tests {
 				&mut group0,
 				&[Frame {
 					timestamp: ts(0),
+					created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
 				}],
@@ -793,6 +799,7 @@ mod tests {
 				&mut group,
 				&[Frame {
 					timestamp: ts(0),
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from(payload_bytes.clone()),
 
 					keyframe: false,
@@ -829,6 +836,7 @@ mod tests {
 				&mut group0,
 				&[Frame {
 					timestamp: ts(0),
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
 				}],
@@ -911,6 +919,7 @@ mod tests {
 					&mut group0,
 					&[Frame {
 						timestamp,
+						created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 						payload: Bytes::from_static(&[0xDE, 0xAD]),
 						keyframe: false,
 					}],
@@ -962,6 +971,7 @@ mod tests {
 				&mut group7,
 				&[Frame {
 					timestamp: ts(300_000),
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
 				}],
@@ -975,6 +985,7 @@ mod tests {
 					&mut group7,
 					&[Frame {
 						timestamp: ts(400_000),
+						created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 						payload: Bytes::from_static(&[0xBE, 0xEF]),
 						keyframe: false,
 					}],
@@ -1048,7 +1059,7 @@ mod tests {
 				&[Frame {
 					timestamp: ts(0),
 					payload: Bytes::from_static(&[0xAA]),
-
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					keyframe: false,
 				}],
 			)
@@ -1082,6 +1093,7 @@ mod tests {
 				&mut group0,
 				&[Frame {
 					timestamp: ts(0),
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from_static(&[0xAA]),
 
 					keyframe: false,
@@ -1120,6 +1132,7 @@ mod tests {
 				&mut group0,
 				&[Frame {
 					timestamp: ts(0),
+					created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 					payload: Bytes::from_static(&[0xDE, 0xAD]),
 					keyframe: false,
 				}],
@@ -1239,6 +1252,7 @@ mod tests {
 		for i in 0..3u64 {
 			let frame = Frame {
 				timestamp: ts(i * 33_333),
+				created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				payload: Bytes::from_static(&[0xDE, 0xAD]),
 				keyframe: false,
 			};

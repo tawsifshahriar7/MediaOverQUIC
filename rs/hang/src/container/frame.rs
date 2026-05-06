@@ -20,6 +20,7 @@ pub struct Frame {
 	/// start of the stream or some other reference point.
 	/// This is NOT a wall clock time.
 	pub timestamp: Timestamp,
+	pub created: Timestamp,
 
 	/// The encoded media data for this frame, split into chunks.
 	///
@@ -34,7 +35,7 @@ impl Frame {
 	pub fn encode(&self, group: &mut moq_lite::GroupProducer) -> Result<(), Error> {
 		let mut header = BytesMut::new();
 		self.timestamp.encode(&mut header).map_err(moq_lite::Error::from)?;
-
+		self.created.encode(&mut header).map_err(moq_lite::Error::from)?;
 		let size = header.len() + self.payload.remaining();
 
 		let mut chunked = group.create_frame(size.into())?;
@@ -50,10 +51,12 @@ impl Frame {
 	/// Decode a frame from raw bytes (VarInt timestamp prefix + payload).
 	pub fn decode(mut buf: impl Buf) -> Result<Self, Error> {
 		let timestamp = Timestamp::decode(&mut buf)?;
+		let created = Timestamp::decode(&mut buf)?;
 		let payload = buf.copy_to_bytes(buf.remaining());
 
 		Ok(Self {
 			timestamp,
+			created,
 			payload: payload.into(),
 		})
 	}

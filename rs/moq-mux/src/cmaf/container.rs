@@ -51,6 +51,7 @@ pub(crate) fn decode(data: Bytes, timescale: u64) -> Result<Vec<Frame>, Error> {
 
 			frames.push(Frame {
 				timestamp,
+				created: Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 				payload,
 				keyframe,
 			});

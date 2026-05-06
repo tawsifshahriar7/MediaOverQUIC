@@ -33,7 +33,7 @@ export interface VideoBackend {
 	source: {
 		catalog: Peekable<{ display?: { width: number; height: number } } | undefined>;
 	};
-	stats: Peekable<{ frameCount: number; bytesReceived: number } | undefined>;
+	stats: Peekable<{ frameCount: number; bytesReceived: number; delay: number } | undefined>;
 }
 
 export type ProviderProps = {

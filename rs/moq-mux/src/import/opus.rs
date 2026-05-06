@@ -101,6 +101,7 @@ impl Opus {
 
 		let frame = hang::container::Frame {
 			timestamp: pts,
+			created: hang::container::Timestamp::new_u64(std::time::UNIX_EPOCH.elapsed().unwrap().as_micros() as u64).unwrap(),
 			payload,
 		};
 

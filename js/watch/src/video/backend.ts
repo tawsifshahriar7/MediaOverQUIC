@@ -24,4 +24,5 @@ export interface Backend {
 export interface Stats {
 	frameCount: number;
 	bytesReceived: number;
+	delay: number;
 }
