@@ -42,12 +42,12 @@ list:
 # Publish Big Buck Bunny to a relay server.
 bbb url='http://localhost:4443/anon' *args:
 	just download bbb
-	just cmaf bbb "{{url}}" {{args}}
+	just cmaf-multi bbb "{{url}}" {{args}}
 
 # Publish Tears of Steel to a relay server.
 tos url='http://localhost:4443/anon' *args:
 	just download tos
-	just cmaf tos "{{url}}" {{args}}
+	just cmaf-multi tos "{{url}}" {{args}}
 
 # Publish a video using ffmpeg to a relay server.
 cmaf name url='http://localhost:4443/anon' *args:
@@ -247,3 +247,27 @@ ffmpeg-cmaf input output='-' *args:
 		-i "{{input}}" \
 		-c copy \
 		-f mp4 -movflags cmaf+separate_moof+delay_moov+skip_trailer+frag_every_frame {{args}} {{output}}
+
+# Publish a video with multiple renditions (ABR)
+cmaf-multi name url='http://localhost:4443/anon' *args:
+	cargo build --bin moq-cli
+	ffmpeg -hide_banner -loglevel warning -fflags +genpts -re -stream_loop -1 -i "media/{{name}}.mp4" \
+		-filter_complex "\
+		[0:v]split=5[v0][v1][v2][v3][v4];[v0]scale=-2:720[v720];[v1]scale=-2:480[v480];[v2]scale=-2:360[v360];[v3]scale=-2:240[v240];[v4]scale=-2:144[v144];\
+		[0:a:0]aresample=async=1[aout]"  \
+		-map "[v720]" -map "[v480]" -map "[v360]" -map "[v240]" -map "[v144]" -map "[aout]" \
+		-r 25 -preset veryfast -g 50 -keyint_min 50 -sc_threshold 0 \
+		-c:v:0 libx264 -profile:v:0 high -level:v:0 4.1 -pix_fmt:v:0 yuv420p -tag:v:0 avc1 \
+		-b:v:0 4M -maxrate:v:0 4.4M -bufsize:v:0 8M \
+		-c:v:1 libx264 -profile:v:1 high -level:v:1 4.1 -pix_fmt:v:1 yuv420p -tag:v:1 avc1 \
+		-b:v:1 2M -maxrate:v:1 2.2M -bufsize:v:1 4M \
+		-c:v:2 libx264 -profile:v:2 high -level:v:2 4.1 -pix_fmt:v:2 yuv420p -tag:v:2 avc1 \
+		-b:v:2 1M -maxrate:v:2 1.1M -bufsize:v:2 2M \
+		-c:v:3 libx264 -profile:v:3 high -level:v:3 4.1 -pix_fmt:v:3 yuv420p -tag:v:3 avc1 \
+		-b:v:3 500k -maxrate:v:3 550k -bufsize:v:3 1M \
+		-c:v:4 libx264 -profile:v:4 high -level:v:4 4.1 -pix_fmt:v:4 yuv420p -tag:v:4 avc1 \
+		-b:v:4 300k -maxrate:v:4 330k -bufsize:v:4 600k \
+		-c:a aac -b:a 128k \
+		-f mp4 -movflags cmaf+separate_moof+delay_moov+skip_trailer+frag_every_frame - | \
+	cargo run --bin moq-cli -- \
+		--stats=60 {{args}} publish --url "{{url}}" --name "{{name}}" fmp4
