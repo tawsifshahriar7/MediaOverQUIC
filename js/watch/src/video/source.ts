@@ -211,6 +211,7 @@ export class Source {
 		if (Object.keys(available).length === 0) return;
 
 		const target = effect.get(this.target);
+		console.log("[Source] Available renditions:", Object.keys(available), "with target", target);
 
 		// Manual selection by name — skip all ABR logic.
 		if (target?.name && target.name in available) {
@@ -238,6 +239,7 @@ export class Source {
 		}
 
 		const selected = this.#select(available, effectiveTarget);
+		console.log("[Source] Selected rendition:", selected, "from", Object.keys(available), "with target", effectiveTarget);
 		if (!selected) return;
 
 		const config = available[selected];

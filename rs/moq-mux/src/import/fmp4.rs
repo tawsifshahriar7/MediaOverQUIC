@@ -279,7 +279,7 @@ impl Fmp4 {
 					description: Some(description.freeze()),
 					// TODO: populate these fields
 					framerate: None,
-					bitrate: None,
+					bitrate: Some(avc1.btrt.as_ref().unwrap().max_bitrate as u64),
 					display_ratio_width: None,
 					display_ratio_height: None,
 					optimize_for_latency: None,
